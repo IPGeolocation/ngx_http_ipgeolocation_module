@@ -744,7 +744,7 @@ Install the libmaxminddb development package (see [Requirements](#requirements))
 <details> <summary><strong>Does this module call the IPGeolocation.io API?</strong></summary> No. It reads local `.mmdb` database files and does not make any outbound requests. There are no per-request costs. To update the data, [replace the database files safely](#updating-the-databases) and reload Nginx. </details>
 
 <details> 
-<summary><strong>How is this different from the Nginx GeoIP2 module?</strong></summary> Both modules read MMDB files through `libmaxminddb`. However, this module is built specifically for IPGeolocation.io databases. It provides [ready-to-use `$ip_*` variables](#variable-reference) for location, company, ASN, security, and abuse data, normalizes boolean values to `1` and `0`, joins provider lists, and automatically supports multiple schema versions without requiring manual `geoip2` field mappings.
+<summary><strong>How is this different from the Nginx GeoIP2 module?</strong></summary> Both modules read MMDB files through `libmaxminddb`. However, this module is built specifically for IPGeolocation.io databases. It provides [ready-to-use `$ip_*` variables](#variable-reference) for location, company, ASN, security, and abuse data, normalizes boolean values to `1` and `0`, joins provider lists, and automatically supports multiple schema versions without requiring manual `geoip2` field mappings. To switch an existing setup, follow the [migration steps from the GeoIP2 module](https://ipgeolocation.io/tutorials/migrate-from-maxmind).
 </details>
 
 <details> 
