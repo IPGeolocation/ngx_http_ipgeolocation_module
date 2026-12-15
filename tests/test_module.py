@@ -62,7 +62,7 @@ http {{
         listen {address}:{self.port};
         location = /inspect {{
             default_type application/json;
-            return 200 '{{"ip":"$remote_addr","country":"$ip_country_code","vpn":"$ip_is_vpn","tor":"$ip_is_tor","score":"$ip_threat_score","asn":"$ip_asn","providers":"$ip_vpn_provider","residential":"$ip_residential_proxy_provider_name","residential_seen":"$ip_residential_proxy_last_seen","days7":"$ip_proxy_days_seen_7d","days30":"$ip_proxy_days_seen_30d","count30":"$ip_proxy_provider_count_30d"}}';
+            return 200 '{{"ip":"$remote_addr","country":"$ip_country_code","vpn":"$ip_is_vpn","tor":"$ip_is_tor","score":"$ip_threat_score","asn":"$ip_asn","rir":"$ip_asn_rir","providers":"$ip_vpn_provider","residential":"$ip_residential_proxy_provider_name","residential_seen":"$ip_residential_proxy_last_seen","days7":"$ip_proxy_days_seen_7d","days30":"$ip_proxy_days_seen_30d","count30":"$ip_proxy_provider_count_30d"}}';
         }}
         location = /restricted {{
             if ($ip_is_vpn) {{ return 403; }}
@@ -223,6 +223,14 @@ class ModuleTests(unittest.TestCase):
             self.assertEqual(data["tor"], "0")
             self.assertEqual(data["score"], "30")
             self.assertEqual(data["providers"], "Legacy One, Legacy Two")
+
+    def test_asn_rir_reads_rir(self):
+        with Nginx(databases=["asn-rir.mmdb"]) as server:
+            self.assertEqual(server.inspect()["rir"], "ARIN")
+
+    def test_asn_rir_reads_whois_host_from_extended(self):
+        with Nginx(databases=["asn-extended.mmdb"]) as server:
+            self.assertEqual(server.inspect()["rir"], "RIPE")
 
     def test_residential_proxy_v2_lists_every_provider(self):
         with Nginx(databases=["residential-v2.mmdb"]) as server:
