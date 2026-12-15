@@ -157,7 +157,7 @@
      { "ip_asn_type",
          { {"asn","type",NULL} } },
      { "ip_asn_rir",
-         { {"asn","rir",NULL} } },
+         { {"asn","rir",NULL}, {"asn","whois_host",NULL} } },
      { "ip_asn_date_allocated",
          { {"asn","date_allocated",NULL} } },
  
