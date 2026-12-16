@@ -359,7 +359,7 @@ Requires the [IP to ASN database](https://ipgeolocation.io/ip-asn-database.html)
 
 | Variable | Description | Example |
 | --- | --- | --- |
-| `$ip_asn` | Autonomous System Number | `AS1257` |
+| `$ip_asn` | Autonomous System Number, without the AS prefix | `1257` |
 | `$ip_asn_organization` | ASN organization | `Tele2 Sverige AB` |
 | `$ip_asn_country` | ASN country code | `SE` |
 | `$ip_asn_domain` | ASN domain | `tele2.com` |
