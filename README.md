@@ -36,7 +36,7 @@ if ($ip_country_code = DE) { return 302 https://de.example.com$request_uri; }
 
 ---
 
-## Why use this module
+## Why Use This Module
 
 Most teams reach for IP intelligence in one of two ways: calling a remote API on every request, or wiring a geolocation library into their application code. Both add latency, cost, and complexity. This module takes a third path. It loads IPGeolocation.io databases into Nginx memory once at startup and answers every lookup locally in microseconds.
 
@@ -48,7 +48,7 @@ Most teams reach for IP intelligence in one of two ways: calling a remote API on
 
 ---
 
-## How it works
+## How It Works
 
 You load one or more `.mmdb` files with the [`ipgeolocation_db` directive](#ipgeolocation_db). The module opens each file at startup and keeps it memory-mapped for the life of the worker process.
 
@@ -88,9 +88,9 @@ The [mmdbio](https://github.com/IPGeolocation/mmdbio) package provided by IPGeol
 
 ---
 
-## Installation (build from source)
+## Installation (Build from Source)
 
-### Get the module source and config file
+### Get the Module Source and Config File
 
 ```bash
 git clone https://github.com/IPGeolocation/ngx_http_ipgeolocation_module.git
@@ -116,7 +116,7 @@ fi
 
 This `config` file links `libmaxminddb` for you and supports both static and dynamic builds, so you do not have to pass the library by hand on the configure line.
 
-### Get the matching Nginx source
+### Get the Matching Nginx Source
 
 Download the source tarball for your version from the [official Nginx download page](https://nginx.org/en/download.html):
 
@@ -129,7 +129,7 @@ cd nginx-x.y.z
 
 To find the version and build flags of an Nginx you already run, use `nginx -V`. Reuse those same `configure` arguments so your rebuilt binary stays compatible with your existing setup.
 
-### Build as
+### Build As
 
 #### A static module (compiled into Nginx)
 
@@ -163,7 +163,7 @@ Then load it at the very top of `nginx.conf`, before the `events` block:
 load_module modules/ngx_http_ipgeolocation_module.so;
 ```
 
-### Verify the build
+### Verify the Build
 
 ```bash
 # Static build: the module appears in the configure arguments
@@ -178,7 +178,7 @@ nginx -t
 
 ---
 
-## Quick start
+## Quick Start
 
 Add the module configuration to the `http` block of your `nginx.conf`:
 
@@ -210,7 +210,7 @@ That is the whole setup. Every variable in the [full `$ip_*` variable reference]
 
 ---
 
-## Testing your configuration
+## Testing Your Configuration
 
 Add a debug endpoint that prints the resolved values, restricted to internal addresses:
 
@@ -246,7 +246,7 @@ Cross-check the output against the raw database record with `mmdbio read --db <d
 
 ---
 
-## Configuration directives
+## Configuration Directives
 
 ### `ipgeolocation_db`
 
@@ -291,11 +291,11 @@ http {
 
 ---
 
-## Variable reference
+## Variable Reference
 
 Every variable below resolves only if a database you loaded contains the matching field. Variables backed by a database you did not load simply return an empty value, so it is safe to reference any of them. See [how booleans, lists, and empty values are formatted](#how-values-are-formatted).
 
-### Location: country
+### Location: Country
 
 Requires the [IP Geolocation database](https://ipgeolocation.io/ip-geolocation-database.html).
 
@@ -317,7 +317,7 @@ Requires the [IP Geolocation database](https://ipgeolocation.io/ip-geolocation-d
 | `$ip_languages` | Languages for the country | `en-US,es-US` |
 | `$ip_tld` | Country top level domain | `.us` |
 
-### Location: state, district, city
+### Location: State, District, City
 
 | Variable | Description | Example |
 | --- | --- | --- |
@@ -327,7 +327,7 @@ Requires the [IP Geolocation database](https://ipgeolocation.io/ip-geolocation-d
 | `$ip_city_name` | City name | `Philadelphia` |
 | `$ip_city_name_en` | Legacy alias of `$ip_city_name` | `Philadelphia` |
 
-### Location: postal, coordinates, time zone
+### Location: Postal, Coordinates, Time Zone
 
 `$ip_accuracy_radius` and `$ip_confidence` are only available in the [Geo Advanced database tier](https://ipgeolocation.io/geo-advance-databases.html).
 
@@ -367,7 +367,7 @@ Requires the [IP to ASN database](https://ipgeolocation.io/ip-asn-database.html)
 | `$ip_asn_rir` | Regional Internet Registry | `RIPE` |
 | `$ip_asn_date_allocated` | ASN allocation date | `2002-09-19` |
 
-### Security and threat intelligence
+### Security and Threat Intelligence
 
 Requires the [IP Security database](https://ipgeolocation.io/ip-security-database.html). Field details are in the [IP Security database fields and schema](https://ipgeolocation.io/documentation/ip-security-database.html#response-schema).
 
@@ -406,7 +406,7 @@ Boolean flags resolve to `1` or `0` so you can test them directly in `if` blocks
 | `$ip_corporate_gateway_type` | Type of corporate gateway | `secure_web_gateway` |
 | `$ip_corporate_gateway_provider_name` | Name of the corporate gateway provider | `Zscaler` |
 
-### Residential proxy
+### Residential Proxy
 
 Requires the [residential proxy detection database](https://ipgeolocation.io/residential-proxy-database.html). Field details are in the [Residential proxy database schema reference](https://ipgeolocation.io/documentation/residential-proxy-database.html#response-schema).
 
@@ -425,7 +425,7 @@ Requires the [IP hosting provider database](https://ipgeolocation.io/ip-hosting-
 | --- | --- | --- |
 | `$ip_hosting_provider` | Hosting provider name | `Amazon` |
 
-### Abuse contact
+### Abuse Contact
 
 Requires the [IP Abuse Contact database](https://ipgeolocation.io/ip-abuse-contact-database.html). Field details are in the [IP Abuse Contact database field reference](https://ipgeolocation.io/documentation/ip-abuse-contact-database.html#response-schema).
 
@@ -441,13 +441,13 @@ Requires the [IP Abuse Contact database](https://ipgeolocation.io/ip-abuse-conta
 
 ---
 
-## Real world examples
+## Real World Examples
 
 The snippets below assume the relevant database is loaded in your `http` block (see [where to download each database](#getting-the-databases)). `map`, `geo`, `limit_req_zone`, and `log_format` belong in the `http` block; `if` and `return` go inside `server` or `location`. Mix and match them freely.
 
 Using `if` only to `return` a response is safe. For anything more complex, compute a flag with [`map`](https://nginx.org/en/docs/http/ngx_http_map_module.html) and test that flag, as the examples below do.
 
-### Block anonymous and malicious traffic (security)
+### Block Anonymous and Malicious Traffic (Security)
 
 Stop Tor exit nodes, known attackers, and high-risk IPs before they reach your application. This is useful in front of login pages, checkout flows, signup forms, and admin panels.
 
@@ -475,7 +475,7 @@ server {
 
 Avoid hard blocking `$ip_is_relay`, `$ip_is_anonymous`, or `$ip_is_corporate_gateway` on their own. iCloud Private Relay users and employees behind gateways such as Zscaler are usually legitimate customers, so challenge or rate limit them instead of returning 403.
 
-### Redirect and personalize by country (geo personalization)
+### Redirect and Personalize by Country (Geo Personalization)
 
 Send visitors to the right regional site, set the correct currency, or serve localized content.
 
@@ -505,7 +505,7 @@ server {
 }
 ```
 
-### Geo-blocking and compliance (access control)
+### Geo-Blocking and Compliance (Access Control)
 
 Restrict access to specific countries for licensing, sanctions, or regulatory reasons. The example allows two countries, always allows internal traffic (health checks, monitoring), and blocks the rest. It reuses `$is_internal` from [Testing your configuration](#testing-your-configuration).
 
@@ -527,7 +527,7 @@ server {
 
 If search visibility matters, you can also allow verified crawlers with `$ip_is_known_good_bot` from the [IP Security database](https://ipgeolocation.io/ip-security-database.html).
 
-### Separate humans from infrastructure (bot and datacenter filtering)
+### Separate Humans from Infrastructure (Bot and Datacenter Filtering)
 
 Cloud and hosting IPs rarely belong to real human visitors. Flag them so you can rate limit harder, skip ad rendering, or serve a lighter page.
 
@@ -558,7 +558,7 @@ server {
 
 See the [Nginx limit_req module documentation](https://nginx.org/en/docs/http/ngx_http_limit_req_module.html) for burst and delay tuning.
 
-### Enrich access logs for analytics and fraud review (observability)
+### Enrich Access Logs for Analytics and Fraud Review (Observability)
 
 Attach geolocation, network, and risk data to every log line. This makes fraud analysis, abuse triage, and traffic reporting far easier, with no changes to your application. `escape=json` keeps city and organization names with quotes or non-ASCII characters from breaking the log format.
 
@@ -577,7 +577,7 @@ server {
 
 IP addresses combined with city-level location are personal data under regulations such as GDPR, so apply your normal log retention and access policies. More options are in the [Nginx log_format documentation](https://nginx.org/en/docs/http/ngx_http_log_module.html).
 
-### Surface the abuse contact for an offending IP (incident response)
+### Surface the Abuse Contact for an Offending IP (Incident Response)
 
 When you spot abuse in your logs, the abuse contact data tells you exactly where to send a report, without a manual WHOIS lookup. This is a debug endpoint: it is restricted to internal addresses, and values are not JSON-escaped.
 
@@ -593,7 +593,7 @@ location = /debug/abuse {
 
 ---
 
-## How values are formatted
+## How Values Are Formatted
 
 - **Booleans become `1` or `0`.** Whether the database stores a true boolean or the strings `"true"` and `"false"`, the module normalizes both to `1` and `0`. This means `$ip_is_vpn`, `$ip_is_tor`, and the other flags work directly in `if` tests and `map` blocks.
 - **Lists are joined with `", "`.** Array fields such as proxy and VPN provider names are returned as a single comma-separated string.
@@ -606,7 +606,7 @@ location = /debug/abuse {
 
 ---
 
-## Client IP selection and X-Forwarded-For
+## Client IP Selection and X-Forwarded-For
 
 The module geolocates a single IP address per request. Which one it uses depends on `ipgeolocation_trust_forwarded_header`.
 
@@ -630,7 +630,7 @@ http {
 
 ---
 
-## Getting the databases
+## Getting the Databases
 
 This module reads IPGeolocation.io MMDB files. You download the databases from your IPGeolocation.io account and point the module at the files. The static download links you receive do not change, so the same paths work for your first download and for every update.
 
@@ -654,7 +654,7 @@ mmdbio read --db /etc/nginx/ipgeo/db-ip-security.mmdb --ip 2.56.188.34
 
 ---
 
-## Updating the databases
+## Updating the Databases
 
 IPGeolocation.io publishes refreshed databases daily. Replace the files on disk, then reload Nginx so workers open the new versions.
 
@@ -741,29 +741,29 @@ Install the libmaxminddb development package (see [Requirements](#requirements))
 
 ## Frequently Asked Questions
 
-<details> <summary><strong>Does this module call the IPGeolocation.io API?</strong></summary> No. It reads local `.mmdb` database files and does not make any outbound requests. There are no per-request costs. To update the data, [replace the database files safely](#updating-the-databases) and reload Nginx. </details>
+<details> <summary><strong>Does This Module Call the IPGeolocation.io API?</strong></summary> No. It reads local `.mmdb` database files and does not make any outbound requests. There are no per-request costs. To update the data, [replace the database files safely](#updating-the-databases) and reload Nginx. </details>
 
 <details> 
-<summary><strong>How is this different from the Nginx GeoIP2 module?</strong></summary> Both modules read MMDB files through `libmaxminddb`. However, this module is built specifically for IPGeolocation.io databases. It provides [ready-to-use `$ip_*` variables](#variable-reference) for location, company, ASN, security, and abuse data, normalizes boolean values to `1` and `0`, joins provider lists, and automatically supports multiple schema versions without requiring manual `geoip2` field mappings. To switch an existing setup, follow the [migration steps from the GeoIP2 module](https://ipgeolocation.io/tutorials/migrate-from-maxmind).
+<summary><strong>How Is This Different from the Nginx GeoIP2 Module?</strong></summary> Both modules read MMDB files through `libmaxminddb`. However, this module is built specifically for IPGeolocation.io databases. It provides [ready-to-use `$ip_*` variables](#variable-reference) for location, company, ASN, security, and abuse data, normalizes boolean values to `1` and `0`, joins provider lists, and automatically supports multiple schema versions without requiring manual `geoip2` field mappings. To switch an existing setup, follow the [migration steps from the GeoIP2 module](https://ipgeolocation.io/tutorials/migrate-from-maxmind).
 </details>
 
 <details> 
-<summary><strong>Can I use more than one database at the same time?</strong></summary> Yes. You can declare `ipgeolocation_db` once for each database file. Databases are checked in declaration order, and the first one containing the requested field is used (see [how database priority order works](#how-it-works)).
+<summary><strong>Can I Use More than One Database at the Same Time?</strong></summary> Yes. You can declare `ipgeolocation_db` once for each database file. Databases are checked in declaration order, and the first one containing the requested field is used (see [how database priority order works](#how-it-works)).
 </details>
 
 <details> 
-<summary><strong>Do I have to load every database?</strong></summary> No. Load only the databases you need. Variables associated with databases that are not loaded simply return empty values, making it safe to reference them in your configuration. 
+<summary><strong>Do I Have to Load Every Database?</strong></summary> No. Load only the databases you need. Variables associated with databases that are not loaded simply return empty values, making it safe to reference them in your configuration. 
 </details>
 
-<details> <summary><strong>Does it support IPv4 and IPv6?</strong></summary> Yes. IPGeolocation.io MMDB databases support both IPv4 and IPv6 addresses, and the module automatically performs lookups using whichever address the client provides. Make sure your `server` also listens on IPv6 (for example, `listen [::]:80;`).
+<details> <summary><strong>Does It Support IPv4 and IPv6?</strong></summary> Yes. IPGeolocation.io MMDB databases support both IPv4 and IPv6 addresses, and the module automatically performs lookups using whichever address the client provides. Make sure your `server` also listens on IPv6 (for example, `listen [::]:80;`).
 </details>
 
 <details> 
-<summary><strong>How do I update the data?</strong></summary> IPGeolocation.io publishes refreshed databases daily. Download the new file, swap it in atomically with `mv`, and reload Nginx. See [update databases without downtime](#updating-the-databases) for a ready-to-use script. 
+<summary><strong>How Do I Update the Data?</strong></summary> IPGeolocation.io publishes refreshed databases daily. Download the new file, swap it in atomically with `mv`, and reload Nginx. See [update databases without downtime](#updating-the-databases) for a ready-to-use script. 
 </details>
 
 <details>
-<summary><strong>Can I forward this data to my application?</strong></summary>
+<summary><strong>Can I Forward This Data to My Application?</strong></summary>
 Yes. Use `proxy_set_header` to [pass geolocation headers to your backend](#quick-start), allowing it to receive geolocation and risk information without performing its own database lookups.
 </details>
 
