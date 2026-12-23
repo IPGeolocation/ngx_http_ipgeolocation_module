@@ -729,7 +729,7 @@ Private and reserved IP ranges (for example `10.0.0.0/8` or `192.168.0.0/16`) ar
 
 Nginx is seeing the proxy's address. Use the [realip setup for load balancers](#client-ip-selection-and-x-forwarded-for) with `ipgeolocation_trust_forwarded_header off`, or keep it `on` only if your proxy overwrites `X-Forwarded-For`.
 
-**Nginx reports the module "is not binary compatible".**
+**Nginx reports the module “is not binary compatible.”**
 
 The dynamic module was built against a different Nginx version or without `--with-compat`. Rebuild it from the exact source version shown by `nginx -v` (see [building as a dynamic module](#as-a-dynamic-module-optional)).
 
