@@ -44,7 +44,7 @@ Most teams reach for IP intelligence in one of two ways: calling a remote API on
 - **Decisions at the edge.** Block, redirect, or route traffic in `nginx.conf` before it reaches your backend. Your application never has to know the visitor's country or risk level unless you choose to [forward it as request headers](#quick-start).
 - **Load only what you need.** Point the module at a single database or at several. If you load only a Security database, only the security variables resolve. Load a full bundle and everything resolves. You pay in memory only for the data you actually use.
 - **One module, many databases.** [IP Location](https://ipgeolocation.io/ip-geolocation-database.html), [IP Security](https://ipgeolocation.io/ip-security-database.html), [IP Company](https://ipgeolocation.io/ip-company-database.html), [IP to ASN](https://ipgeolocation.io/ip-asn-database.html), and [IP Abuse Contact](https://ipgeolocation.io/ip-abuse-contact-database.html) databases all work through the same directive and the same variable names.
-- **Schema resilient.** Each variable knows several candidate field paths. The current nested IPGeolocation.io schema is tried first, the older flat schema second, so the same configuration keeps working across database versions.
+- **Schema resilient.** Each variable knows several candidate field paths. The current nested IPGeolocation.io schema is tried first, the older flat schema second, so most variables keep working across database versions. With version 1 of the IP Security Database, `$ip_cloud_provider` and `$ip_proxy_provider` stay empty, because that version stores them as `cloud_provider` and `proxy_provider`.
 
 ---
 
@@ -334,8 +334,8 @@ Requires the [IP Geolocation database](https://ipgeolocation.io/ip-geolocation-d
 | Variable | Description | Example |
 | --- | --- | --- |
 | `$ip_zip_code` | Postal or ZIP code | `19102` |
-| `$ip_latitude` | Latitude in decimal degrees | `39.952580` |
-| `$ip_longitude` | Longitude in decimal degrees | `-75.165220` |
+| `$ip_latitude` | Latitude in decimal degrees | `39.95258` |
+| `$ip_longitude` | Longitude in decimal degrees | `-75.16522` |
 | `$ip_geoname_id` | GeoNames place ID | `9849057` |
 | `$ip_time_zone` | Time zone name | `America/New_York` |
 | `$ip_accuracy_radius` | Accuracy radius in km (Geo Advanced tier) | `9.148` |
@@ -348,10 +348,10 @@ Requires the [IP Company database](https://ipgeolocation.io/ip-company-database.
 | Variable | Description | Example |
 | --- | --- | --- |
 | `$ip_company_name` | Company or ISP name | `Tele2 Sverige AB` |
-| `$ip_company_domain` | Company domain | `tele2.com` |
+| `$ip_company_domain` | Company domain | `tele2.se` |
 | `$ip_company_type` | Company type (for example ISP, HOSTING, BUSINESS) | `ISP` |
 | `$ip_isp_name` | ISP name (mapped onto company name) | `Tele2 Sverige AB` |
-| `$ip_organization_name` | Organization (falls back to ASN organization) | `Tele2 Sverige AB` |
+| `$ip_organization_name` | ASN organization (falls back to the company name) | `Tele2 Sverige AB` |
 
 ### ASN
 
@@ -362,7 +362,7 @@ Requires the [IP to ASN database](https://ipgeolocation.io/ip-asn-database.html)
 | `$ip_asn` | Autonomous System Number, without the AS prefix | `1257` |
 | `$ip_asn_organization` | ASN organization | `Tele2 Sverige AB` |
 | `$ip_asn_country` | ASN country code | `SE` |
-| `$ip_asn_domain` | ASN domain | `tele2.com` |
+| `$ip_asn_domain` | ASN domain | `tele2.se` |
 | `$ip_asn_type` | ASN type (for example ISP, HOSTING) | `ISP` |
 | `$ip_asn_rir` | Regional Internet Registry | `RIPE` |
 | `$ip_asn_date_allocated` | ASN allocation date | `2002-09-19` |
@@ -386,7 +386,7 @@ Boolean flags resolve to `1` or `0` so you can test them directly in `if` blocks
 | `$ip_is_bot` | 1 if the IP is a known bot | `0` |
 | `$ip_is_spam` | 1 if the IP is a known spam source | `0` |
 | `$ip_is_cloud_provider` | 1 if the IP belongs to a cloud provider | `1` |
-| `$ip_cloud_provider` | Cloud provider name | `Packethub S.A.` |
+| `$ip_cloud_provider` | Cloud provider name | `PacketHub S.A.` |
 | `$ip_proxy_provider` | Proxy provider names, comma separated | `Zyte Proxy` |
 | `$ip_vpn_provider` | VPN provider names, comma separated | `Nord VPN` |
 | `$ip_relay_provider` | Relay provider name | |
@@ -423,7 +423,7 @@ Requires the [IP hosting provider database](https://ipgeolocation.io/ip-hosting-
 
 | Variable | Description | Example |
 | --- | --- | --- |
-| `$ip_hosting_provider` | Hosting provider name | `Amazon` |
+| `$ip_hosting_provider` | Hosting provider name | `Amazon.com, Inc.` |
 
 ### Abuse contact
 
@@ -434,9 +434,9 @@ Requires the [IP Abuse Contact database](https://ipgeolocation.io/ip-abuse-conta
 | `$ip_abuse_name` | Abuse contact name | `Swipnet Staff` |
 | `$ip_abuse_country_code` | Abuse contact country | `SE` |
 | `$ip_abuse_address` | Abuse contact postal address | |
-| `$ip_abuse_email` | Abuse contact email | `abuse@tele2.com` |
-| `$ip_abuse_phone` | Abuse contact phone | `+46 8 5626 42 10` |
-| `$ip_abuse_kind` | Contact kind (for example group, person) | `group` |
+| `$ip_abuse_email` | Abuse contact emails, comma separated | `abuse@tele2.com` |
+| `$ip_abuse_phone` | Abuse contact phone numbers, comma separated | `+46856264210` |
+| `$ip_abuse_kind` | Contact kind (for example group, individual) | `group` |
 | `$ip_abuse_route` | Network route or CIDR | `91.128.0.0/14` |
 
 ---
@@ -597,7 +597,7 @@ location = /debug/abuse {
 
 - **Booleans become `1` or `0`.** Whether the database stores a true boolean or the strings `"true"` and `"false"`, the module normalizes both to `1` and `0`. This means `$ip_is_vpn`, `$ip_is_tor`, and the other flags work directly in `if` tests and `map` blocks.
 - **Lists are joined with `", "`.** Array fields such as proxy and VPN provider names are returned as a single comma-separated string.
-- **Numbers are rendered as text.** Scores and coordinates come back as plain strings, for example `80` or `-75.165220`, which is exactly what Nginx variables expect.
+- **Numbers are rendered as text.** Scores and coordinates come back as plain strings, for example `80` or `-75.16522`, which is exactly what Nginx variables expect.
 - **Empty when not found.** If no loaded database contains a field for the client IP, the variable resolves to an empty value. Reference any variable safely, even for databases you did not load.
 - **Not cached per request.** These variables are evaluated each time they are used, so they always reflect the current request's client IP.
 
@@ -642,7 +642,7 @@ Relevant databases and their documentation:
 - [IP Hosting Database](https://ipgeolocation.io/ip-hosting-database.html): hosting provider name.
 - [IP Company Database](https://ipgeolocation.io/ip-company-database.html): company or ISP name, domain, and type. See the [IP Company database schema reference](https://ipgeolocation.io/documentation/ip-company-database.html).
 - [IP to ASN Database](https://ipgeolocation.io/ip-asn-database.html): AS number, organization, type, RIR, and allocation date. See the [IP to ASN extended database schema](https://ipgeolocation.io/documentation/ip-asn-database-extended.html).
-- [IP Abuse Contact Database](https://ipgeolocation.io/ip-abuse-contact-database.html): abuse email, phone, organization, route, and country. See the [IP Abuse Contact database field reference](https://ipgeolocation.io/documentation/ip-abuse-contact-database.html).
+- [IP Abuse Contact Database](https://ipgeolocation.io/ip-abuse-contact-database.html): abuse contact name, kind, email, phone, postal address, route, and country. See the [IP Abuse Contact database field reference](https://ipgeolocation.io/documentation/ip-abuse-contact-database.html).
 
 You can buy a single database, a ready-made bundle (for example IP to Location plus Company plus ASN plus Abuse), or a custom build. [Compare IP database pricing and bundles](https://ipgeolocation.io/db-pricing.html).
 
