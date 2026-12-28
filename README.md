@@ -355,7 +355,7 @@ Requires the [IP Company database](https://ipgeolocation.io/ip-company-database.
 
 ### ASN
 
-Requires the [IP to ASN database](https://ipgeolocation.io/ip-asn-database.html). Field details are in the [IP to ASN extended database schema](https://ipgeolocation.io/documentation/ip-asn-database-extended.html#response-schema).
+Requires the [IP to ASN database](https://ipgeolocation.io/ip-asn-database.html). Field details are in the [IP to ASN extended database schema](https://ipgeolocation.io/documentation/ip-asn-database-extended.html#mmdb-response-schema).
 
 | Variable | Description | Example |
 | --- | --- | --- |
@@ -369,7 +369,7 @@ Requires the [IP to ASN database](https://ipgeolocation.io/ip-asn-database.html)
 
 ### Security and threat intelligence
 
-Requires the [IP Security database](https://ipgeolocation.io/ip-security-database.html). Field details are in the [IP Security database fields and schema](https://ipgeolocation.io/documentation/ip-security-database.html#response-schema).
+Requires the [IP Security database](https://ipgeolocation.io/ip-security-database.html). Field details are in the [IP Security database fields and schema](https://ipgeolocation.io/documentation/ip-security-database.html#mmdb-response-schema).
 
 Boolean flags resolve to `1` or `0` so you can test them directly in `if` blocks and `map` directives. Provider lists (for example, proxy and VPN provider names) are joined into a single comma-separated value.
 
@@ -408,7 +408,7 @@ Boolean flags resolve to `1` or `0` so you can test them directly in `if` blocks
 
 ### Residential proxy
 
-Requires the [residential proxy detection database](https://ipgeolocation.io/residential-proxy-database.html). Field details are in the [Residential proxy database schema reference](https://ipgeolocation.io/documentation/residential-proxy-database.html#response-schema).
+Requires the [residential proxy detection database](https://ipgeolocation.io/residential-proxy-database.html). Field details are in the [Residential proxy database schema reference](https://ipgeolocation.io/documentation/residential-proxy-database.html#mmdb-response-schema).
 
 | Variable | Description | Example |
 | --- | --- | --- |
@@ -419,7 +419,7 @@ Version 2 of the Residential Proxy database also fills `$ip_proxy_days_seen_7d`,
 
 ### Hosting
 
-Requires the [IP hosting provider database](https://ipgeolocation.io/ip-hosting-database.html). Field details are in the [IP Hosting database schema reference](https://ipgeolocation.io/documentation/ip-hosting-database.html#response-schema).
+Requires the [IP hosting provider database](https://ipgeolocation.io/ip-hosting-database.html). Field details are in the [IP Hosting database schema reference](https://ipgeolocation.io/documentation/ip-hosting-database.html#mmdb-response-schema).
 
 | Variable | Description | Example |
 | --- | --- | --- |
@@ -427,7 +427,7 @@ Requires the [IP hosting provider database](https://ipgeolocation.io/ip-hosting-
 
 ### Abuse contact
 
-Requires the [IP Abuse Contact database](https://ipgeolocation.io/ip-abuse-contact-database.html). Field details are in the [IP Abuse Contact database field reference](https://ipgeolocation.io/documentation/ip-abuse-contact-database.html#response-schema).
+Requires the [IP Abuse Contact database](https://ipgeolocation.io/ip-abuse-contact-database.html). Field details are in the [IP Abuse Contact database field reference](https://ipgeolocation.io/documentation/ip-abuse-contact-database.html#mmdb-response-schema).
 
 | Variable | Description | Example |
 | --- | --- | --- |
@@ -659,7 +659,7 @@ mmdbio read --db /etc/nginx/ipgeo/db-ip-security.mmdb --ip 2.56.188.34
 IPGeolocation.io publishes refreshed databases daily. Replace the files on disk, then reload Nginx so workers open the new versions.
 
 > [!IMPORTANT]
-> Each download is a ZIP archive that contains the `.mmdb` file, a `README.md` and a `checksum.txt`, so never save the download itself under a `.mmdb` name. The module memory-maps each database, so never overwrite a live `.mmdb` file in place (for example with `cp` or `wget -O`): workers can read a half-written file and crash. The script below checks the archive's signature and checksums, extracts the database to a temporary directory inside the **same directory**, confirms it opens with `mmdbio verify`, and only then moves it over the old file, which is an atomic swap. It keeps the previous file until `nginx -t` and the reload succeed, and puts it back if either fails.
+> Each download is a ZIP archive that contains the `.mmdb` file (two for a security bundle), a `README.md` and a `checksum.txt`, so never save the download itself under a `.mmdb` name. The module memory-maps each database, so never overwrite a live `.mmdb` file in place (for example with `cp` or `wget -O`): workers can read a half-written file and crash. The script below checks the archive's signature and checksums, extracts the database to a temporary directory inside the **same directory**, confirms it opens with `mmdbio verify`, and only then moves it over the old file, which is an atomic swap. It keeps the previous file until `nginx -t` and the reload succeed, and puts it back if either fails.
 
 The script needs `curl`, `openssl`, `unzip`, `sha256sum` and [mmdbio](https://github.com/IPGeolocation/mmdbio). Before the first run, save the public key from your Public Key URL as `/etc/nginx/ipgeo/public-key.pem`.
 
@@ -669,7 +669,7 @@ set -eu
 # cron runs with a minimal PATH, so make sure nginx and mmdbio can be found.
 export PATH="/usr/local/nginx/sbin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"
 DIR=/etc/nginx/ipgeo
-DB=db-ip-security.mmdb                              # the .mmdb file inside the archive
+DB="db-ip-security.mmdb"                            # the .mmdb file inside the archive; for a security bundle, both files with a space between them
 ARCHIVE_URL="https://your-database-archive-url"    # from your IPGeolocation.io account
 SIGNATURE_URL="https://your-signature-file-url"    # the archive URL with downloadSignature=true
 PUBLIC_KEY="$DIR/public-key.pem"                   # saved once from your Public Key URL
@@ -688,26 +688,33 @@ mkdir "$WORK/release"
 unzip -q "$WORK/release.zip" -d "$WORK/release"
 (cd "$WORK/release" && sha256sum -c checksum.txt)
 
-# 3. Confirm the extracted file opens as an MMDB database.
-mmdbio verify --db "$WORK/release/$DB"
+# 3. Confirm each extracted file opens as an MMDB database.
+for db in $DB; do
+  mmdbio verify --db "$WORK/release/$db"
+done
 
-# 4. Keep the current file (a hard link, so no copy), then swap the new one in.
-if [ -f "$DIR/$DB" ]; then ln "$DIR/$DB" "$WORK/previous.mmdb"; fi
-mv "$WORK/release/$DB" "$DIR/$DB"
+# 4. Keep each current file (a hard link, so no copy), then swap the new one in.
+mkdir "$WORK/previous"
+for db in $DB; do
+  if [ -f "$DIR/$db" ]; then ln "$DIR/$db" "$WORK/previous/$db"; fi
+  mv "$WORK/release/$db" "$DIR/$db"
+done
 
-# 5. Reload Nginx. If the config test or the reload fails, put the previous file back.
+# 5. Reload Nginx. If the config test or the reload fails, put the previous files back.
 if ! { nginx -t && nginx -s reload; }; then
-  if [ -f "$WORK/previous.mmdb" ]; then
-    mv "$WORK/previous.mmdb" "$DIR/$DB"
-    echo "nginx -t or the reload failed; the previous $DB was restored." >&2
-  fi
+  for db in $DB; do
+    if [ -f "$WORK/previous/$db" ]; then
+      mv "$WORK/previous/$db" "$DIR/$db"
+      echo "nginx -t or the reload failed; the previous $db was restored." >&2
+    fi
+  done
   exit 1
 fi
 ```
 
 Schedule it with cron or a systemd timer, for example, daily at 04:00: `0 4 * * * /usr/local/bin/update-ipgeo.sh`.
 
-To update more than one database, run a copy of the script for each archive with its own `DB`, `ARCHIVE_URL` and `SIGNATURE_URL`.
+To update more than one database, run a copy of the script for each archive with its own `DB`, `ARCHIVE_URL` and `SIGNATURE_URL`. A bundle archive that includes the IP Security Database holds two `.mmdb` files, `db-ip-security.mmdb` and the other database's file (for example `db-ip-city.mmdb` or `db-ip-city-company-asn-abuse.mmdb`). List both in `DB`, and load both with two `ipgeolocation_db` lines.
 
 ---
 
