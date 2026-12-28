@@ -431,7 +431,7 @@ Requires the [IP Abuse Contact database](https://ipgeolocation.io/ip-abuse-conta
 
 | Variable | Description | Example |
 | --- | --- | --- |
-| `$ip_abuse_name` | Abuse contact name | `Swipnet Staff` |
+| `$ip_abuse_name` | Abuse contact name | `Tele2 IP Registry` |
 | `$ip_abuse_country_code` | Abuse contact country | `SE` |
 | `$ip_abuse_address` | Abuse contact postal address | |
 | `$ip_abuse_email` | Abuse contact emails, comma separated | `abuse@tele2.com` |
