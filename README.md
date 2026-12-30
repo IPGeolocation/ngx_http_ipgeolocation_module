@@ -740,7 +740,7 @@ Nginx is seeing the proxy's address. Use the [realip setup for load balancers](#
 
 **Nginx reports the module “is not binary compatible.”**
 
-The dynamic module was built against a different Nginx version or without `--with-compat`. Rebuild it from the exact source version shown by `nginx -v` (see [building as a dynamic module](#as-a-dynamic-module-optional)).
+The dynamic module was built against a different Nginx version or without `--with-compat`. Rebuild it from the exact source version shown by `nginx -v` (see [building as a dynamic module](#a-dynamic-module-optional)).
 
 **The build cannot find `maxminddb.h` or `-lmaxminddb`.**
 
