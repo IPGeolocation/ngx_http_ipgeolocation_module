@@ -43,7 +43,7 @@ Most teams reach for IP intelligence in one of two ways: calling a remote API on
 - **No API calls and no per-request billing.** Lookups happen in process against a memory-mapped file. There is no outbound request, so there is nothing to rate limit and nothing to pay per lookup.
 - **Decisions at the edge.** Block, redirect, or route traffic in `nginx.conf` before it reaches your backend. Your application never has to know the visitor's country or risk level unless you choose to [forward it as request headers](#quick-start).
 - **Load only what you need.** Point the module at a single database or at several. If you load only a Security database, only the security variables resolve. Load a full bundle and everything resolves. You pay in memory only for the data you actually use.
-- **One module, many databases.** [IP Location](https://ipgeolocation.io/ip-geolocation-database.html), [IP Security](https://ipgeolocation.io/ip-security-database.html), [IP Company](https://ipgeolocation.io/ip-company-database.html), [IP to ASN](https://ipgeolocation.io/ip-asn-database.html), and [IP Abuse Contact](https://ipgeolocation.io/ip-abuse-contact-database.html) databases all work through the same directive and the same variable names.
+- **One module, many databases.** [IP Location](https://ipgeolocation.io/ip-geolocation-database.html), [IP Security](https://ipgeolocation.io/ip-security-database.html), [IP Company](https://ipgeolocation.io/ip-company-database.html), [IP to ASN](https://ipgeolocation.io/ip-asn-database.html), [IP Abuse Contact](https://ipgeolocation.io/ip-abuse-contact-database.html), [IP to Hosting](https://ipgeolocation.io/ip-hosting-database.html), and [Residential Proxy](https://ipgeolocation.io/residential-proxy-database.html) databases all work through the same directive and the same variable names.
 - **Schema resilient.** Each variable knows several candidate field paths. The current nested IPGeolocation.io schema is tried first, the older flat schema second, so most variables keep working across database versions. With version 1 of the IP Security Database, `$ip_cloud_provider` and `$ip_proxy_provider` stay empty, because that version stores them as `cloud_provider` and `proxy_provider`.
 
 ---
@@ -84,7 +84,7 @@ sudo yum install -y libmaxminddb libmaxminddb-devel
 brew install libmaxminddb
 ```
 
-The [mmdbio](https://github.com/IPGeolocation/mmdbio) package provided by IPGeolocation.io is handy for [inspecting a database and confirming which fields it contains](#getting-the-databases).
+The [mmdbio](https://ipgeolocation.io/cli/mmdbio) package provided by IPGeolocation.io is handy for [inspecting a database and confirming which fields it contains](#getting-the-databases).
 
 ---
 
@@ -147,7 +147,9 @@ Only `make install` needs `sudo`. If libmaxminddb is installed outside the defau
   --with-ld-opt='-L/opt/homebrew/lib'
 ```
 
-#### As a dynamic module (optional)
+<div id="as-a-dynamic-module-optional"></div>
+
+#### A dynamic module (optional)
 
 If you prefer to load the module at runtime instead of compiling it in, build it dynamically. The Nginx source version must exactly match the Nginx binary that will load the module; otherwise, Nginx rejects it as "not binary compatible".
 
@@ -355,7 +357,7 @@ Requires the [IP Company database](https://ipgeolocation.io/ip-company-database.
 
 ### ASN
 
-Requires the [IP to ASN database](https://ipgeolocation.io/ip-asn-database.html). Field details are in the [IP to ASN extended database schema](https://ipgeolocation.io/documentation/ip-asn-database-extended.html#mmdb-response-schema).
+Requires the [IP to ASN database](https://ipgeolocation.io/ip-asn-database.html). `$ip_asn_rir` and `$ip_asn_date_allocated` need the Extended edition. Field details are in the [IP to ASN extended database schema](https://ipgeolocation.io/documentation/ip-asn-database-extended.html#mmdb-response-schema).
 
 | Variable | Description | Example |
 | --- | --- | --- |
@@ -389,7 +391,7 @@ Boolean flags resolve to `1` or `0` so you can test them directly in `if` blocks
 | `$ip_cloud_provider` | Cloud provider name | `PacketHub S.A.` |
 | `$ip_proxy_provider` | Proxy provider names, comma separated | `Zyte Proxy` |
 | `$ip_vpn_provider` | VPN provider names, comma separated | `Nord VPN` |
-| `$ip_relay_provider` | Relay provider name | |
+| `$ip_relay_provider` | Relay provider name | `iCloud Private Relay` |
 | `$ip_proxy_confidence` | Proxy confidence score | `80` |
 | `$ip_vpn_confidence` | VPN confidence score | `80` |
 | `$ip_proxy_last_seen` | Date the IP was last seen as a proxy | `2025-12-12` |
@@ -398,7 +400,7 @@ Boolean flags resolve to `1` or `0` so you can test them directly in `if` blocks
 | `$ip_proxy_provider_count_30d` | Distinct proxy providers seen on the IP in the last 30 days | `3` |
 | `$ip_vpn_last_seen` | Date the IP was last seen as a VPN | `2026-01-19` |
 | `$ip_bot_confidence_score` | Confidence score for detected bot activity, 0 to 100 | `95` |
-| `$ip_bot_operator_name` | Name of the bot operator, when available | `ChatGPT` |
+| `$ip_bot_operator_name` | Name of the bot operator, when available | `OpenAI` |
 | `$ip_bot_type` | Type of detected bot activity | `ai_crawler` |
 | `$ip_is_known_good_bot` | 1 if the IP belongs to a known good bot, such as a search engine crawler | `1` |
 | `$ip_bot_last_seen` | Date the IP was last seen exhibiting bot activity | `2026-09-03` |
@@ -433,7 +435,7 @@ Requires the [IP Abuse Contact database](https://ipgeolocation.io/ip-abuse-conta
 | --- | --- | --- |
 | `$ip_abuse_name` | Abuse contact name | `Tele2 IP Registry` |
 | `$ip_abuse_country_code` | Abuse contact country | `SE` |
-| `$ip_abuse_address` | Abuse contact postal address | |
+| `$ip_abuse_address` | Abuse contact postal address | `Box 62, 16494, Kista, SWEDEN` |
 | `$ip_abuse_email` | Abuse contact emails, comma separated | `abuse@tele2.com` |
 | `$ip_abuse_phone` | Abuse contact phone numbers, comma separated | `+46856264210` |
 | `$ip_abuse_kind` | Contact kind (for example group, individual) | `group` |
@@ -641,12 +643,12 @@ Relevant databases and their documentation:
 - [Residential Proxy Database](https://ipgeolocation.io/residential-proxy-database.html): residential proxy provider names, last seen date, and 7-day and 30-day proxy activity counts.
 - [IP Hosting Database](https://ipgeolocation.io/ip-hosting-database.html): hosting provider name.
 - [IP Company Database](https://ipgeolocation.io/ip-company-database.html): company or ISP name, domain, and type. See the [IP Company database schema reference](https://ipgeolocation.io/documentation/ip-company-database.html).
-- [IP to ASN Database](https://ipgeolocation.io/ip-asn-database.html): AS number, organization, type, RIR, and allocation date. See the [IP to ASN extended database schema](https://ipgeolocation.io/documentation/ip-asn-database-extended.html).
+- [IP to ASN Database](https://ipgeolocation.io/ip-asn-database.html): AS number, organization, country, domain and type; the Extended edition adds RIR and allocation date. See the [IP to ASN extended database schema](https://ipgeolocation.io/documentation/ip-asn-database-extended.html).
 - [IP Abuse Contact Database](https://ipgeolocation.io/ip-abuse-contact-database.html): abuse contact name, kind, email, phone, postal address, route, and country. See the [IP Abuse Contact database field reference](https://ipgeolocation.io/documentation/ip-abuse-contact-database.html).
 
 You can buy a single database, a ready-made bundle (for example IP to Location plus Company plus ASN plus Abuse), or a custom build. [Compare IP database pricing and bundles](https://ipgeolocation.io/db-pricing.html).
 
-After downloading, confirm which fields a file contains with [mmdbio](https://github.com/IPGeolocation/mmdbio):
+After downloading, confirm which fields a file contains with [mmdbio](https://ipgeolocation.io/cli/mmdbio):
 
 ```bash
 mmdbio read --db /etc/nginx/ipgeo/db-ip-security.mmdb --ip 2.56.188.34
@@ -656,12 +658,12 @@ mmdbio read --db /etc/nginx/ipgeo/db-ip-security.mmdb --ip 2.56.188.34
 
 ## Updating the databases
 
-IPGeolocation.io publishes refreshed databases daily. Replace the files on disk, then reload Nginx so workers open the new versions.
+IPGeolocation.io rebuilds its databases daily, and you can download a fresh copy daily, weekly, or monthly, depending on your plan. Replace the files on disk, then reload Nginx so workers open the new versions.
 
 > [!IMPORTANT]
 > Each download is a ZIP archive that contains the `.mmdb` file (two for a security bundle), a `README.md` and a `checksum.txt`, so never save the download itself under a `.mmdb` name. The module memory-maps each database, so never overwrite a live `.mmdb` file in place (for example with `cp` or `wget -O`): workers can read a half-written file and crash. The script below checks the archive's signature and checksums, extracts the database to a temporary directory inside the **same directory**, confirms it opens with `mmdbio verify`, and only then moves it over the old file, which is an atomic swap. It keeps the previous file until `nginx -t` and the reload succeed, and puts it back if either fails.
 
-The script needs `curl`, `openssl`, `unzip`, `sha256sum` and [mmdbio](https://github.com/IPGeolocation/mmdbio). Before the first run, save the public key from your Public Key URL as `/etc/nginx/ipgeo/public-key.pem`.
+The script needs `curl`, `openssl`, `unzip`, `sha256sum` and [mmdbio](https://ipgeolocation.io/cli/mmdbio). Before the first run, save the public key from your Public Key URL as `/etc/nginx/ipgeo/public-key.pem`.
 
 ```bash
 #!/bin/sh
@@ -766,7 +768,7 @@ Install the libmaxminddb development package (see [Requirements](#requirements))
 </details>
 
 <details> 
-<summary><strong>How do I update the data?</strong></summary> IPGeolocation.io publishes refreshed databases daily. Download the new file, swap it in atomically with `mv`, and reload Nginx. See [update databases without downtime](#updating-the-databases) for a ready-to-use script. 
+<summary><strong>How do I update the data?</strong></summary> IPGeolocation.io rebuilds its databases daily, and you can download a fresh copy daily, weekly, or monthly, depending on your plan. Download the new database archive, verify its signature, extract the `.mmdb` file into the same directory, swap it in atomically with `mv`, and reload Nginx. See [update databases without downtime](#updating-the-databases) for a ready-to-use script. 
 </details>
 
 <details>
@@ -782,4 +784,4 @@ See the [LICENSE](https://github.com/IPGeolocation/ngx_http_ipgeolocation_module
 
 ---
 
-Built for [IPGeolocation.io](https://ipgeolocation.io) databases. Questions about the data, tiers, or bundles are answered in the [IPGeolocation.io database documentation](https://ipgeolocation.io/documentation/databases.html) and on the [IP database pricing page](https://ipgeolocation.io/db-pricing.html).
+Built for [IPGeolocation.io](https://ipgeolocation.io) databases. Questions about the data, tiers, or bundles are answered in the [IPGeolocation.io database documentation](https://ipgeolocation.io/documentation/databases.html) and on the [IP database pricing page](https://ipgeolocation.io/db-pricing.html). The same databases also work with [Kong](https://ipgeolocation.io/documentation/kong-integration), [Traefik](https://ipgeolocation.io/documentation/traefik-integration), and [Apache](https://ipgeolocation.io/documentation/apache-integration).
